@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-module noqeri.octet
+module noqeri.bytes
 
 export function octetEqual(left: []u8, right: []u8): bool {
     if len(left) != len(right) { return false }

@@ -1,8 +1,8 @@
 package {
-    name: "noqeri/octet"
+    name: "noqeri/bytes"
     version: "1.1.0"
     edition: "2026"
-    entry: "src/octet.noqeri"
+    entry: "src/bytes.noqeri"
     profile: "library"
     target: "portable"
     license: "Apache-2.0"

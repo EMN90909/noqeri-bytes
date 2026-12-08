@@ -1,4 +1,4 @@
-import "../src/octet.noqeri"
+import "../src/bytes.noqeri"
 
 function require(ok: bool): void { if !ok { let invalid: *u8 = 0 as *u8 print(invalid[0]) } }
 
@@ -12,4 +12,4 @@ let b: [u8; 3]
 b[0] = 1 as u8 b[1] = 2 as u8 b[2] = 3 as u8
 require(octetEqual(slice(&a[0 as usize], 3 as usize), slice(&b[0 as usize], 3 as usize)))
 require(octetChecksum8(slice(&a[0 as usize], 3 as usize)) == 6 as u8)
-print("Octet package tests: OK")
+print("noqeri-bytes package tests: OK")

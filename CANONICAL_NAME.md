@@ -1,9 +1,9 @@
-# Octet
+# noqeri-bytes
 
 Canonical Noqeri ecosystem package for **Byte manipulation**.
 
 - Package version: `1.1.0`
-- Entry module: `src/octet.noqeri`
+- Entry module: `src/bytes.noqeri`
 - Target: portable Noqeri source
 - Distribution: deterministic `.ndl` Nodule built with `noqeri pkg pack`
 
