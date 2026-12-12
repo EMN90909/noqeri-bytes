@@ -3,40 +3,40 @@ module noqeri.bytes
 
 export function octetEqual(left: []u8, right: []u8): bool {
     if len(left) != len(right) { return false }
-    let different: u32 = 0 as u32
+    let different: bool = false
     let i: usize = 0 as usize
     while i < len(left) {
-        if left[i] != right[i] { different = different + 1 as u32 }
+        if left[i] != right[i] { different = true }
         i = i + 1 as usize
     }
-    return different == 0 as u32
+    return !different
 }
 
 export function octetReadU16Le(src: []u8, start: usize, out: *u16): bool {
-    if start + 2 as usize > len(src) { return false }
+    if out == null || start > len(src) || len(src) - start < 2 as usize { return false }
     out[0 as usize] = (src[start] as u16) + ((src[start + 1 as usize] as u16) * 256 as u16)
     return true
 }
 
 export function octetReadU32Le(src: []u8, start: usize, out: *u32): bool {
-    if start + 4 as usize > len(src) { return false }
+    if out == null || start > len(src) || len(src) - start < 4 as usize { return false }
     out[0 as usize] = (src[start] as u32) + ((src[start + 1 as usize] as u32) * 256 as u32) + ((src[start + 2 as usize] as u32) * 65536 as u32) + ((src[start + 3 as usize] as u32) * 16777216 as u32)
     return true
 }
 
 export function octetWriteU16Le(dst: []u8, start: usize, value: u16): bool {
-    if start + 2 as usize > len(dst) { return false }
-    dst[start] = value as u8
+    if start > len(dst) || len(dst) - start < 2 as usize { return false }
+    dst[start] = (value % 256 as u16) as u8
     dst[start + 1 as usize] = (value / 256 as u16) as u8
     return true
 }
 
 export function octetWriteU32Le(dst: []u8, start: usize, value: u32): bool {
-    if start + 4 as usize > len(dst) { return false }
+    if start > len(dst) || len(dst) - start < 4 as usize { return false }
     let v: u64 = value as u64
-    dst[start] = v as u8
-    dst[start + 1 as usize] = (v / 256 as u64) as u8
-    dst[start + 2 as usize] = (v / 65536 as u64) as u8
+    dst[start] = (v % 256 as u64) as u8
+    dst[start + 1 as usize] = ((v / 256 as u64) % 256 as u64) as u8
+    dst[start + 2 as usize] = ((v / 65536 as u64) % 256 as u64) as u8
     dst[start + 3 as usize] = (v / 16777216 as u64) as u8
     return true
 }
@@ -47,7 +47,19 @@ export function octetXorInto(dst: []u8, left: []u8, right: []u8): bool {
     while i < len(left) {
         let a: u8 = left[i]
         let b: u8 = right[i]
-        if a >= b { dst[i] = a - b } else { dst[i] = b - a }
+        let x: u16 = a as u16
+        let y: u16 = b as u16
+        let bit: u16 = 1 as u16
+        let v: u16 = 0 as u16
+        let j: int = 0
+        while j < 8 {
+            if x % 2 as u16 != y % 2 as u16 { v = v + bit }
+            x = x / 2 as u16
+            y = y / 2 as u16
+            bit = bit * 2 as u16
+            j = j + 1
+        }
+        dst[i] = v as u8
         i = i + 1 as usize
     }
     return true
@@ -56,6 +68,6 @@ export function octetXorInto(dst: []u8, left: []u8, right: []u8): bool {
 export function octetChecksum8(src: []u8): u8 {
     let sum: u32 = 0 as u32
     let i: usize = 0 as usize
-    while i < len(src) { sum = sum + src[i] as u32 i = i + 1 as usize }
+    while i < len(src) { sum = (sum + src[i] as u32) % 256 as u32 i = i + 1 as usize }
     return (sum % 256 as u32) as u8
 }
